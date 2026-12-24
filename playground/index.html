@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="description"
+      content="Interactive muscle figures as SVG, for every JavaScript framework."
+    />
+    <title>ecorche playground</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // Runs before the first paint, so the page never flashes in the wrong theme.
+      (() => {
+        let saved;
+
+        try {
+          saved = localStorage.getItem("theme-preference");
+        } catch {}
+
+        const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+        document.documentElement.dataset.theme =
+          saved === "light" || saved === "dark" ? saved : system;
+      })();
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+
+  <body>
+    <a class="skip" href="#controls">Skip to controls</a>
+
+    <main>
+      <header class="intro appear">
+        <div class="head">
+          <h1>ecorche</h1>
+          <span>v%VERSION%</span>
+        </div>
+        <p>
+          Interactive muscle figures as SVG, for every JavaScript framework. Pick a brush and click
+          a muscle to paint it.
+        </p>
+      </header>
+
+      <figure class="appear" style="--appear-delay: 65ms">
+        <div id="canvas"></div>
+        <figcaption>
+          <span id="name"></span>
+          <span id="details" role="status"></span>
+        </figcaption>
+      </figure>
+
+      <form id="controls" tabindex="-1" autocomplete="off">
+        <section class="appear" style="--appear-delay: 130ms">
+          <div class="head"><h2>Figure</h2></div>
+
+          <div class="row" role="radiogroup" aria-labelledby="body-label">
+            <span id="body-label">Body</span>
+            <div class="choices">
+              <label><input type="radio" name="body" value="male" /><span>male</span></label>
+              <label>
+                <input type="radio" name="body" value="female" checked /><span>female</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row" role="radiogroup" aria-labelledby="view-label">
+            <span id="view-label">View</span>
+            <div class="choices">
+              <label><input type="radio" name="view" value="front" /><span>front</span></label>
+              <label><input type="radio" name="view" value="back" /><span>back</span></label>
+              <label>
+                <input type="radio" name="view" value="both" checked /><span>both</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row" role="radiogroup" aria-labelledby="mode-label">
+            <span id="mode-label">Click</span>
+            <div class="choices">
+              <label>
+                <input type="radio" name="mode" value="paint" checked /><span>paint</span>
+              </label>
+              <label><input type="radio" name="mode" value="select" /><span>select</span></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="appear" style="--appear-delay: 195ms">
+          <div class="head"><h2>Brush</h2></div>
+
+          <div class="row" role="radiogroup" aria-labelledby="brush-label">
+            <span id="brush-label">Colour</span>
+            <fieldset id="brush">
+              <label data-tip="0"
+                ><input type="radio" name="brush" value="0" aria-label="0"
+              /></label>
+              <label data-tip="0.33">
+                <input type="radio" name="brush" value="0.33" aria-label="0.33" />
+              </label>
+              <label data-tip="0.67">
+                <input type="radio" name="brush" value="0.67" aria-label="0.67" checked />
+              </label>
+              <label data-tip="1"
+                ><input type="radio" name="brush" value="1" aria-label="1"
+              /></label>
+              <span class="custom" data-tip="custom">
+                <input type="radio" name="brush" value="custom" aria-label="Custom colour" />
+                <input id="custom" type="color" value="#ff6a39" aria-label="Pick a custom colour" />
+              </span>
+            </fieldset>
+          </div>
+
+          <div class="row" role="radiogroup" aria-labelledby="area-label">
+            <span id="area-label">Area</span>
+            <div class="choices">
+              <label>
+                <input type="radio" name="groupBy" value="muscle" /><span>muscle</span>
+              </label>
+              <label><input type="radio" name="groupBy" value="side" /><span>side</span></label>
+              <label>
+                <input type="radio" name="groupBy" value="part" checked /><span>part</span>
+              </label>
+              <label>
+                <input type="radio" name="groupBy" value="part.side" /><span>part + side</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="appear" style="--appear-delay: 260ms">
+          <div class="head">
+            <h2 id="list-title">Painted</h2>
+            <button id="clear" type="button">clear</button>
+          </div>
+          <ul id="list" aria-labelledby="list-title"></ul>
+          <p id="empty" hidden></p>
+
+          <template id="row">
+            <li class="row">
+              <span class="name">
+                <span class="label"></span>
+                <button class="remove" type="button">×</button>
+              </span>
+              <span class="value">
+                <span class="key"></span>
+                <input class="text" type="text" spellcheck="false" />
+                <input class="swatch" type="color" />
+              </span>
+            </li>
+          </template>
+        </section>
+
+        <section id="theme" class="appear" style="--appear-delay: 325ms">
+          <div class="head">
+            <h2>Theme</h2>
+            <button id="reset" type="button" aria-label="Reset theme">reset</button>
+          </div>
+
+          <label class="row">
+            <span>Muscle</span>
+            <span class="value">
+              <output></output>
+              <input class="swatch" type="color" name="muscleColor" aria-label="Muscle colour" />
+            </span>
+          </label>
+          <label class="row">
+            <span>Body</span>
+            <span class="value">
+              <output></output>
+              <input class="swatch" type="color" name="bodyColor" aria-label="Body colour" />
+            </span>
+          </label>
+          <label class="row">
+            <span>Selected</span>
+            <span class="value">
+              <output></output>
+              <input
+                class="swatch"
+                type="color"
+                name="selectedColor"
+                aria-label="Selected colour"
+              />
+            </span>
+          </label>
+          <div class="row" role="group" aria-labelledby="scale-label">
+            <span id="scale-label">Scale</span>
+            <span class="value">
+              <input class="swatch" type="color" name="scale" aria-label="Scale colour 1 of 4" />
+              <input class="swatch" type="color" name="scale" aria-label="Scale colour 2 of 4" />
+              <input class="swatch" type="color" name="scale" aria-label="Scale colour 3 of 4" />
+              <input class="swatch" type="color" name="scale" aria-label="Scale colour 4 of 4" />
+            </span>
+          </div>
+        </section>
+
+        <section class="appear" style="--appear-delay: 390ms">
+          <div class="head"><h2>Code</h2></div>
+
+          <div class="code-block">
+            <div class="code-head">
+              <div class="choices" role="radiogroup" aria-label="Framework">
+                <label>
+                  <input type="radio" name="framework" value="react" checked /><span>React</span>
+                </label>
+                <label><input type="radio" name="framework" value="vue" /><span>Vue</span></label>
+                <label><input type="radio" name="framework" value="html" /><span>HTML</span></label>
+              </div>
+              <button id="copy" type="button" aria-live="polite">copy</button>
+            </div>
+            <pre tabindex="0" role="region" aria-label="Code"><code id="code"></code></pre>
+          </div>
+        </section>
+      </form>
+    </main>
+
+    <footer>
+      <a href="https://lucawahlen.com"><span class="link-label">© %YEAR% Luca Wahlen</span></a>
+      <nav aria-label="Project">
+        <a href="https://github.com/LucaWahlen/ecorche"><span class="link-label">GitHub</span></a>
+        <a href="https://www.npmjs.com/package/ecorche"><span class="link-label">npm</span></a>
+      </nav>
+    </footer>
+
+    <button id="theme-toggle" type="button" aria-label="Switch colour theme">
+      <svg viewBox="0 0 48 48" width="12" height="12" fill="none" aria-hidden="true">
+        <rect
+          x="3.5"
+          y="3.5"
+          width="41"
+          height="41"
+          rx="20.5"
+          stroke="currentColor"
+          stroke-width="5"
+        />
+        <path d="M1.4 24C1.4 11.3 11.7 1 24.4 1V47C11.7 47 1.4 36.7 1.4 24Z" fill="currentColor" />
+      </svg>
+    </button>
+  </body>
+</html>
