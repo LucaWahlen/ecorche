@@ -41,7 +41,11 @@ import { Figure } from "ecorche/react";
   import "ecorche/element";
 </script>
 
-<ecorche-figure body="female" selectable="multiple" selected="chest abs"></ecorche-figure>
+<ecorche-figure
+  body="female"
+  selectable="multiple"
+  selected="chest abs"
+></ecorche-figure>
 ```
 
 <details>
@@ -65,7 +69,9 @@ Tell Vue in `vite.config.js` that the tag is not a Vue component:
 
 ```js
 vue({
-  template: { compilerOptions: { isCustomElement: (tag) => tag === "ecorche-figure" } },
+  template: {
+    compilerOptions: { isCustomElement: (tag) => tag === "ecorche-figure" },
+  },
 });
 ```
 
@@ -135,7 +141,12 @@ const svg = toSVG({ body: male, muscles: { chest: 0.9 } });
 </p>
 
 ```tsx
-<Figure body={male} selectable="multiple" groupBy="part.side" onSelectedChange={console.log} />
+<Figure
+  body={male}
+  selectable="multiple"
+  groupBy="part.side"
+  onSelectedChange={console.log}
+/>
 ```
 
 `groupBy` decides what one click selects: `muscle`, `side`, `part` or `part.side`. The figure keeps
@@ -148,7 +159,11 @@ track of the selection itself, unless you pass `selected`.
 </p>
 
 ```tsx
-<Figure body={female} muscles={{ glutes: 1, hamstrings: 0.7 }} scale={["#ffd7c7", "#c83e14"]} />
+<Figure
+  body={female}
+  muscles={{ glutes: 1, hamstrings: 0.7 }}
+  scale={["#ffd7c7", "#c83e14"]}
+/>
 ```
 
 Numbers from 0 to 1 become colours on the `scale`.
